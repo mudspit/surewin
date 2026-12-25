@@ -4,6 +4,7 @@ An interactive 3D profile. About 8,600 metal pins, one per dot of the ArtXtreme 
 
 - `index.html`: the page, its content lists and the Three.js scene
 - `engine.js`: Three.js 0.170 (MIT) and its post-processing passes, bundled so the 3D needs no outside server
+- `portrait.webp`: the cut-out portrait on the opening scene and full profile
 - `systems.js`: the animated explainers for each AI system (sample data only)
 - `work-images.js`: project and app screenshots, embedded
 

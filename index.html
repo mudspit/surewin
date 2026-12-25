@@ -110,6 +110,8 @@ nav{left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 46%
 .steps{display:flex;justify-content:center;gap:0;padding:8px 0 10px}
 .steps li{flex:1;text-align:center;font-size:14px;line-height:1.25;color:#a6abb3;padding:12px 6px 0;background:linear-gradient(90deg,transparent,#ffffff40,transparent) top/100% 1px no-repeat;transition:color .3s}
 .steps li.lit{color:#f3f4f6;background:linear-gradient(90deg,transparent,#ffc02c,transparent) top/100% 2px no-repeat}
+#me{position:fixed;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.1s;will-change:transform}#me.on{opacity:1}
+.cv .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.cv .hd img{width:min(46%,440px);height:auto;margin-right:clamp(0px,4vw,60px)}
 #wait{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:4;font-size:15px;color:var(--dim);text-align:center;width:min(90vw,420px)}
 #wait div{height:3px;border-radius:2px;background:var(--hair);margin-top:8px}#wait i{display:block;height:100%;width:6%;border-radius:2px;background:linear-gradient(90deg,transparent,var(--hot),#fff);transition:width .4s}
 dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:radial-gradient(120% 60% at 70% 0,#2a2d33,#0b0c0e 60%,#050506);color:#f3f4f6;color-scheme:dark;--line:#ffffff2b;--dim:#b8bbc1;--ink:#f3f4f6;--glow:#fff;overflow-y:auto;
@@ -137,6 +139,7 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
  nav{padding-bottom:12px}
  .pick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-18px}.pick button{flex:none;min-height:44px}
  #demo .g{padding:8px 12px 2px;border-radius:26px}.steps{padding:4px 0 6px}.steps li{font-size:12px;padding-top:6px}
+ .cv .hd{flex-direction:column-reverse;align-items:flex-start;gap:0}.cv .hd img{width:min(100%,420px);margin:-8px auto 0}
  .cv .intro,.cv .two{grid-template-columns:1fr}.cv .top{top:auto;bottom:18px;right:18px}
 }
 @media(max-width:520px){
@@ -175,11 +178,12 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
   <button class="arrow" id="prev" aria-label="Previous chapter">←</button><div id="chapters"></div><button class="arrow" id="next" aria-label="Next chapter">→</button>
 </nav>
 <button id="back" class="ui" hidden>Show interface</button>
+<img id="me" src="portrait.webp" width="1070" height="984" alt="Portrait of Sherwin Martin in a flat cap and glasses">
 <div id="wait"><span>Setting the pins</span><div><i></i></div></div>
 
 <dialog id="cv" aria-label="Full profile"><div class="cv">
   <div class="top"><button id="cvX">Back to 3D</button></div>
-  <h1>Sherwin Martin</h1>
+  <div class="hd"><h1>Sherwin Martin</h1><img src="portrait.webp" width="1070" height="984" alt="Portrait of Sherwin Martin in a flat cap and glasses"></div>
   <div class="intro"><p>Creative director, brand strategist, web designer and AI business integrator. I have designed for brands since 2002 and founded ArtXtreme, a creative studio in Batangas, Philippines, for coaches, founders, speakers and brands with a culture of their own. Mudpixel is where my darker, louder work and my AI apps live. I now build the AI systems that keep those businesses running.</p>
   <div class="contact"><a href="https://www.artxtreme.biz">artxtreme.biz</a><a href="https://mudpixel.com">mudpixel.com</a><a href="mailto:smartin@artxtreme.biz">smartin@artxtreme.biz</a><a href="mailto:mud@mudpixel.com">mud@mudpixel.com</a><a href="https://www.linkedin.com/in/sherwin-martin">linkedin.com/in/sherwin-martin</a></div></div>
   <h2>Experience</h2><dl id="cvExp"></dl>
@@ -312,7 +316,7 @@ function render(){
 }
 function year(y){S.year=+y;const e=$('yr');if(!e)return;e.value=y;paint(e);$('yv').textContent=y;
  $('rl').innerHTML=active(S.year).slice().reverse().map(r=>`<li><b>${r.t}</b><span>${r.d}</span></li>`).join('')}
-function go(c,push=true){c=(c+NC)%NC;const ch=c!==S.ch;S.ch=c;S.run=c===3?0:-1;S.runT=0;render();api?.form();api?.fit();if(ch)tone(c);
+function go(c,push=true){c=(c+NC)%NC;const ch=c!==S.ch;S.ch=c;S.run=c===3?0:-1;S.runT=0;render();portrait();api?.form();api?.fit();if(ch)tone(c);
  if(push&&location.hash.slice(1)!==ids[c])try{history.replaceState(null,'','#'+ids[c])}catch{}}
 const step=i=>{S.step=i;render();api?.form();tone(i)},sys=i=>{S.sys=i;S.run=-1;render();run()},work=d=>{const a=S.ch===4,k=a?'app':'work',n=(a?APPS:WORK).length;S[k]=((S[k]+d)%n+n)%n;render();api?.form();tone(S[k])};
 function run(){S.run=0;S.runT=0;api?.shock([0,0,0],.5);tone(3)}
@@ -327,8 +331,15 @@ function studio(){SL.forEach(([k])=>{$(k).value=S[k];paint($(k))});
  [['fin','fin'],['prt','print']].forEach(([id,k])=>[...$(id).children].forEach((b,i)=>{b.classList.toggle('on-sel',i===S[k]);b.setAttribute('aria-pressed',i===S[k])}));
  $('pad').style.setProperty('--x',S.lx*100+'%');$('pad').style.setProperty('--y',S.ly*100+'%');
  document.documentElement.dataset.print=S.print===2?'paper':'';api?.look()}
-const showStudio=v=>{$('studio').hidden=!v;$('bStu').setAttribute('aria-expanded',v);api?.fit()};
-function quiet(v){document.body.classList.toggle('quiet',v);$('back').hidden=!v;api?.fit()}
+/* free space for the scene, and the portrait standing in it on the first chapter */
+function space(){const W=innerWidth,H=innerHeight;if(document.body.classList.contains('quiet'))return{x:0,y:0,w:W,h:H};
+ if(W<=900){const b=$('panel').getBoundingClientRect().top+14;return{x:0,y:60,w:W,h:Math.max(140,b-60)}}
+ const l=$('panel').getBoundingClientRect().right,r=$('studio').hidden?0:$('studio').offsetWidth+30;return{x:l,y:56,w:Math.max(200,W-l-r),h:H-56-78}}
+function portrait(){const m=$('me'),a=space(),nar=innerWidth<=900,h=Math.min(a.h*(nar?1.02:.95),a.w*(nar?.98:.96)*984/1070),w=h*1070/984;m.classList.toggle('on',S.ch===0);
+ m.style.height=h+'px';m.style.width=w+'px';m.style.left=a.x+a.w/2-w*.54+'px';m.style.top=a.y+a.h-h+(nar?18:62)+'px'}
+addEventListener('resize',portrait);
+const showStudio=v=>{$('studio').hidden=!v;$('bStu').setAttribute('aria-expanded',v);portrait();api?.fit()};
+function quiet(v){document.body.classList.toggle('quiet',v);$('back').hidden=!v;portrait();api?.fit()}
 const mix=()=>{const r=(a,b)=>a+Math.random()*(b-a);Object.assign(S,{fin:Math.floor(r(0,4)),lx:Math.random(),ly:r(.05,.7),size:r(.55,1.25),depth:r(.4,2.3),glow:r(.3,1.2),print:Math.random()<.6?0:1+Math.floor(r(0,2))});studio();api?.shock([0,0,0],1)};
 const reset=()=>{for(const k of['fin','print','lx','ly','size','depth','scatter','orbit','glow','zoom','loud','rad'])S[k]=DEF[k];studio();render();api?.home()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -359,7 +370,7 @@ function tone(i){if(!ac||$('bSnd').getAttribute('aria-pressed')!=='true')return;
 
 const h0=ids.indexOf(location.hash.slice(1));if(h0>0)S.ch=h0;
 window.claude?.hot?.snapshot?.(()=>({...S}));
-const boot=d=>{for(const k in d)if(k in S&&typeof d[k]===typeof S[k])S[k]=d[k];render();studio()};
+const boot=d=>{for(const k in d)if(k in S&&typeof d[k]===typeof S[k])S[k]=d[k];render();studio();portrait()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot({});
 if(innerWidth>1240)showStudio(true);
 
@@ -514,8 +525,7 @@ function world(T,P){
  let dBot=0,W=1,H=1,avail={x:0,y:0,w:1,h:1},dpr=Math.min(devicePixelRatio||1,small?1.75:1.5);
  const box={x:0,y:0,w:1,h:1};
  function fit(){W=innerWidth;H=innerHeight;const q=document.body.classList.contains('quiet'),nar=W<=900;
-  if(q)avail={x:0,y:0,w:W,h:H};else if(nar){const top=60,b=$('panel').getBoundingClientRect().top+14;avail={x:0,y:top,w:W,h:Math.max(140,b-top)}}
-  else{const l=$('panel').getBoundingClientRect().right,r=$('studio').hidden?0:$('studio').offsetWidth+30;avail={x:l,y:56,w:Math.max(200,W-l-r),h:H-56-78}}
+  avail=space();
   /* the demo pane takes the top of the free space, the board keeps the rest */
   const d=$('demo'),on=S.ch===3&&!q;d.classList.toggle('on',on);if(on){const w=Math.min(avail.w-(nar?8:28),nar?560:680,(avail.h*(nar?.86:.66)-54)*16/9+52);d.style.width=w+'px';d.style.left=avail.x+(avail.w-w)/2+'px';d.style.top=avail.y+(nar?0:6)+'px';dBot=avail.y+d.offsetHeight;const dh=d.offsetHeight*(nar?.74:.9);avail.y+=dh;avail.h-=dh}}
  function size(){W=innerWidth;H=innerHeight;cam.aspect=W/H;gl.setPixelRatio(dpr);gl.setSize(W,H,false);fx.setPixelRatio(dpr);fx.setSize(W,H);print.uniforms.res.value.set(W*dpr,H*dpr);print.uniforms.cell.value=(small?5:6.5)*dpr;fit();Object.assign(box,box.w===1?avail:{})}
