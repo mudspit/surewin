@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="./engine.js">
 <style>
 @property --sh{syntax:"<percentage>";inherits:true;initial-value:120%}
 :root{color-scheme:dark;--bg:#050506;--ink:#f3f4f6;--dim:#b3b6bc;--line:#ffffff2b;--pane:#121316d9;--hot:#fbad18;--on:#120c00;--glow:#ffffff;
@@ -365,12 +365,17 @@ if(innerWidth>1240)showStudio(true);
 
 /* ---------- 3D ---------- */
 const bar=v=>$('wait').querySelector('i').style.width=v+'%';
-try{
- bar(15);const T=await import('three');bar(55);
- const [{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass},{ShaderPass}]=await Promise.all(['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','ShaderPass'].map(n=>import(`three/addons/postprocessing/${n}.js`)));bar(80);
- await new Promise(r=>setTimeout(r));api=world(T,{EffectComposer,RenderPass,UnrealBloomPass,OutputPass,ShaderPass});bar(100);
- $('stage').classList.add('on');setTimeout(()=>$('wait').remove(),500);window.__api=api;
-}catch(err){console.error(err);$('wait').innerHTML='3D could not start in this browser. The full profile has everything.';$('cv').showModal()}
+const loading=$('wait').innerHTML,again=t=>{$('wait').innerHTML=`<span>${t}</span><button class="btn go" style="margin-top:14px">Try again</button>`;$('wait').querySelector('button').onclick=start};
+/* A failed module URL stays failed in some browsers, so each retry asks for a fresh one. */
+async function engine(){for(let i=0;;i++)try{return await import(i?`./engine.js?retry=${Date.now()}`:'./engine.js')}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,600*2**i))}}
+async function start(){
+ $('wait').innerHTML=loading;bar(15);let T;
+ try{T=await engine()}catch(err){console.error(err);return again('The 3D did not finish downloading. Check your connection.')}
+ bar(80);await new Promise(r=>setTimeout(r));
+ try{api=world(T,T);bar(100);$('stage').classList.add('on');setTimeout(()=>$('wait').remove(),500);window.__api=api}
+ catch(err){console.error(err);$('wait').textContent='This browser has 3D graphics turned off. Turn on hardware acceleration in its settings, or read the full profile.'}
+}
+start();
 
 function world(T,P){
  const cv=$('stage'),small=Math.min(innerWidth,innerHeight)<560||(navigator.hardwareConcurrency||8)<5,N=small?4600:8600,TAU=Math.PI*2;
