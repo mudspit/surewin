@@ -10,3 +10,5 @@ An interactive 3D profile. About 8,600 metal pins, one per dot of the ArtXtreme 
 
 No build step. Serve the folder with any static server, for example `npx serve`.
 Pushing to `main` updates the live site.
+
+Typefaces: Turret Road (headlines) and Oxanium (text), both under the SIL Open Font License and served from this folder (`turret-road-*.woff2`, `oxanium.woff2`).

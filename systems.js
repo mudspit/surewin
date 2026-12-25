@@ -4,7 +4,7 @@
 const INK='#f3f4f6',DIM='#9ea4ad',GOLD='#ffc02c',TAU=Math.PI*2;
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ez=v=>{v=cl(v);return v*v*(3-2*v)},mix=(a,b,k)=>a+(b-a)*k;
 let c;
-const font=(s,w=500,st='normal')=>{c.font=`${w} ${s}px Archivo,Arial,sans-serif`;try{c.fontStretch=st}catch{}};
+const font=(s,w=500)=>{c.font=w>=750?`500 ${s}px 'Turret Road',Oxanium,sans-serif`:`${w>=650?500:w>=600?450:380} ${s}px Oxanium,Arial,sans-serif`};
 const txt=(s,x,y,z=16,col=INK,w=500,al='left',a=1)=>{c.globalAlpha=cl(a);font(z,w,w>=750?'expanded':'normal');c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y);c.globalAlpha=1};
 const chrome=(y,h,g)=>{const q=c.createLinearGradient(0,y,0,y+h);(g?['#fff3cf','#ffc02c','#a86400','#ffdc85']:['#ffffff','#d5d9df','#878d96','#eef0f3']).forEach((k,i)=>q.addColorStop([0,.4,.56,1][i],k));return q};
 /* glass tile: soft fill, a lit top edge that fades to nothing */
